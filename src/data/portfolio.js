@@ -45,7 +45,7 @@ export const about = {
       institution: "Class X",
       degree: "Secondary School",
       duration: "2022",
-      grade: "97% · City Rank 2",
+      grade: "97% · City Topper",
       icon: "school",
     },
   ],
@@ -216,7 +216,7 @@ export const achievements = [
   {
     title: "Academic Excellence",
     highlight: "City Rank 2",
-    detail: "Class X · 97% · City Rank 2",
+    detail: "Class X · 97% · City Topper",
     category: "Academic",
   },
   {
