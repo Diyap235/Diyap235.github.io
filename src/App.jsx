@@ -1,25 +1,25 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import './styles/global.css';
+import './styles/components.css';
+
+const Navbar = lazy(() => import('./components/Navbar'));
+const Hero = lazy(() => import('./components/Hero'));
+const Bookshelf = lazy(() => import('./components/Bookshelf'));
+const Footer = lazy(() => import('./components/Footer'));
+
+function LoadingFallback() {
+  return <div style={{ backgroundColor: '#F6F2E9', minHeight: '100vh' }} />;
+}
 
 export default function App() {
   return (
-    <div style={{ 
-      width: '100%',
-      minHeight: '100vh',
-      backgroundColor: '#F6F2E9',
-      color: '#28251F',
-      padding: '40px 20px',
-      fontFamily: 'serif'
-    }}>
-      <h1 style={{ fontSize: '64px', marginBottom: '20px' }}>Diya Prajapati</h1>
-      <p style={{ fontSize: '20px', marginBottom: '40px' }}>Building technology. Leading communities. Creating impact.</p>
-      <p style={{ fontSize: '16px', lineHeight: '1.6', maxWidth: '600px' }}>
-        Computer Science undergraduate, software developer and AWS Student Builder Group Leader. 
-        Curious about technology, people and building meaningful things.
-      </p>
-      <div style={{ marginTop: '40px', fontSize: '14px', color: '#777267' }}>
-        <p>✓ React is working! Basic portfolio loaded.</p>
-      </div>
-    </div>
+    <Suspense fallback={<LoadingFallback />}>
+      <Navbar />
+      <main id="main-content">
+        <Hero />
+        <Bookshelf />
+      </main>
+      <Footer />
+    </Suspense>
   );
 }
