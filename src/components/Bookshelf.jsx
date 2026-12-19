@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { books } from '../data/portfolio';
 import BookModal from './BookModal';
+import {
+  EDITORIAL_EASE,
+  VIEWPORT_ONCE,
+  bookItemVariants,
+  shelfContainerVariants,
+  subtleReveal,
+} from '../utils/motion';
 
 const bookIcons = {
   about: '◈', projects: '◉', experience: '◎',
@@ -8,16 +16,16 @@ const bookIcons = {
   skills: '◧', contact: '◇', certifications: '✦',
 };
 
-function Book({ book, index, onOpen }) {
+function Book({ book, onOpen }) {
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(book); }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onOpen(book);
+    }
   };
 
   return (
-    <div
-      className="book-wrapper"
-      style={{ animationDelay: (0.1 + index * 0.07) + 's' }}
-    >
+    <motion.div className="book-wrapper" variants={bookItemVariants}>
       <div
         className={'book' + (book.id === 'contact' ? ' book--light' : '')}
         role="button"
@@ -44,7 +52,7 @@ function Book({ book, index, onOpen }) {
         </div>
         <div className="book__pages" />
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -54,22 +62,52 @@ export default function Bookshelf() {
   return (
     <section id="library" className="bookshelf-section">
       <div className="container">
-        <div className="bookshelf-header scroll-reveal">
-          <p className="text-label">Digital Library</p>
-          <h2 className="section-title bookshelf-header__title">My professional library</h2>
-          <p className="section-subtitle">
+        <motion.div
+          className="bookshelf-header"
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
+        >
+          <motion.p className="text-label" variants={subtleReveal} custom={0}>
+            Digital Library
+          </motion.p>
+          <motion.h2
+            className="section-title bookshelf-header__title"
+            variants={subtleReveal}
+            custom={0.07}
+          >
+            My professional library
+          </motion.h2>
+          <motion.p
+            className="section-subtitle"
+            variants={subtleReveal}
+            custom={0.14}
+          >
             Each book is a chapter of my journey. Click any book to explore its story.
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
       </div>
 
-      <div className="shelf-container container">
+      <motion.div
+        className="shelf-container container"
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+      >
         <div className="shelf__top" />
-        <div className="shelf__books">
-          {books.map((book, index) => (
-            <Book key={book.id} book={book} index={index} onOpen={setActiveBook} />
+        <motion.div
+          className="shelf__books"
+          data-lenis-prevent-wheel
+          variants={shelfContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
+        >
+          {books.map((book) => (
+            <Book key={book.id} book={book} onOpen={setActiveBook} />
           ))}
-        </div>
+        </motion.div>
         <div className="shelf__plank">
           <div className="shelf__plank-edge" />
         </div>
@@ -77,13 +115,27 @@ export default function Bookshelf() {
           <div className="shelf__leg" />
           <div className="shelf__leg" />
         </div>
-      </div>
+      </motion.div>
 
-      <p className="bookshelf-hint text-label">Click a book · Press Enter · Tap on mobile</p>
+      <motion.p
+        className="bookshelf-hint text-label"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.5, delay: 0.2, ease: EDITORIAL_EASE }}
+      >
+        Click a book · Press Enter · Tap on mobile
+      </motion.p>
 
-      {activeBook && (
-        <BookModal book={activeBook} onClose={() => setActiveBook(null)} />
-      )}
+      <AnimatePresence>
+        {activeBook && (
+          <BookModal
+            key={activeBook.id}
+            book={activeBook}
+            onClose={() => setActiveBook(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

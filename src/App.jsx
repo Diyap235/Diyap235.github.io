@@ -1,4 +1,6 @@
 import React from 'react';
+import { MotionConfig } from 'framer-motion';
+import SmoothScrollProvider from './components/SmoothScrollProvider';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Bookshelf from './components/Bookshelf';
@@ -8,13 +10,15 @@ import './styles/components.css';
 
 export default function App() {
   return (
-    <>
-      <Navbar />
-      <main>
-        <Hero />
-        <Bookshelf />
-      </main>
-      <Footer />
-    </>
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider>
+        <Navbar />
+        <main>
+          <Hero />
+          <Bookshelf />
+        </main>
+        <Footer />
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 }

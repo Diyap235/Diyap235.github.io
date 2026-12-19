@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Download } from 'lucide-react';
+import { useLenis } from 'lenis/react';
 import { profile } from '../data/portfolio';
 
 const navLinks = [
@@ -12,6 +13,7 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const lenis = useLenis();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -22,18 +24,41 @@ export default function Navbar() {
   useEffect(() => {
     if (menuOpen) {
       document.body.style.overflow = 'hidden';
+      lenis?.stop();
     } else {
       document.body.style.overflow = '';
+      lenis?.start();
     }
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+      lenis?.start();
+    };
+  }, [menuOpen, lenis]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
   const scrollTo = (href) => {
     setMenuOpen(false);
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       const el = document.querySelector(href);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
+      if (!el) return;
+      if (window.location.hash !== href) {
+        window.history.pushState(null, '', href);
+      }
+      if (lenis) {
+        lenis.start();
+        lenis.scrollTo(el, { duration: 1.0 });
+      } else {
+        el.scrollIntoView({ behavior: 'auto' });
+      }
+    });
   };
 
   return (
@@ -65,7 +90,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="nav-overlay" onClick={() => setMenuOpen(false)} />
       )}
-      <div className={'nav-drawer' + (menuOpen ? ' nav-drawer--open' : '')}>
+      <div className={'nav-drawer' + (menuOpen ? ' nav-drawer--open' : '')} data-lenis-prevent>
         <div className="nav-drawer__header">
           <span className="navbar__monogram">DP</span>
           <button className="nav-drawer__close" onClick={() => setMenuOpen(false)} aria-label="Close menu">

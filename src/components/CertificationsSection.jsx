@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
   BadgeCheck,
@@ -13,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { certifications, certificationCategories } from '../data/portfolio';
+import { EDITORIAL_EASE } from '../utils/motion';
 
 const MONTH_INDEX = {
   january: 0,
@@ -183,12 +185,17 @@ function ImageLightbox({ src, alt, onClose }) {
   }, [onClose]);
 
   return createPortal(
-    <div
+    <motion.div
       className="cert-lightbox"
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label={`Enlarged view of ${alt}`}
       onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
     >
       <button
         ref={closeRef}
@@ -202,13 +209,17 @@ function ImageLightbox({ src, alt, onClose }) {
       >
         <X size={20} />
       </button>
-      <div
+      <motion.div
         className="cert-lightbox__frame"
         onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 6 }}
+        transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
       >
         <img src={src} alt={alt} className="cert-lightbox__img" />
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   );
 }
@@ -266,16 +277,25 @@ function CertificateDetailModal({ cert, onClose }) {
 
   return createPortal(
     <>
-      <div
-        className="cert-detail-backdrop"
+      <motion.div
+        className="cert-detail-backdrop cert-detail-backdrop--motion"
         onClick={onClose}
         aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
       />
-      <div
+      <motion.div
         className="cert-detail-dialog"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-labelledby="cert-detail-title"
+        initial={{ opacity: 0, y: '-47%', x: '-50%' }}
+        animate={{ opacity: 1, y: '-50%', x: '-50%' }}
+        exit={{ opacity: 0, y: '-48%', x: '-50%' }}
+        transition={{ duration: 0.26, ease: EDITORIAL_EASE }}
       >
         <div className="cert-detail-dialog__header">
           <div className="cert-detail-dialog__eyebrow">
@@ -295,7 +315,7 @@ function CertificateDetailModal({ cert, onClose }) {
           </button>
         </div>
 
-        <div className="cert-detail-dialog__body">
+        <div className="cert-detail-dialog__body" data-lenis-prevent>
           <div className="cert-detail-media">
             {hasEnlargeableImage ? (
               <>
@@ -411,15 +431,18 @@ function CertificateDetailModal({ cert, onClose }) {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {lightboxOpen && hasEnlargeableImage && (
-        <ImageLightbox
-          src={cert.image}
-          alt={`${cert.title} certificate from ${cert.issuer}`}
-          onClose={() => setLightboxOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {lightboxOpen && hasEnlargeableImage && (
+          <ImageLightbox
+            key="cert-lightbox"
+            src={cert.image}
+            alt={`${cert.title} certificate from ${cert.issuer}`}
+            onClose={() => setLightboxOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </>,
     document.body
   );
@@ -662,12 +685,15 @@ export default function CertificationsSection({ onNestedModalChange }) {
         )}
       </section>
 
-      {selectedCert && (
-        <CertificateDetailModal
-          cert={selectedCert}
-          onClose={handleCloseCert}
-        />
-      )}
+      <AnimatePresence>
+        {selectedCert && (
+          <CertificateDetailModal
+            key={selectedCert.id}
+            cert={selectedCert}
+            onClose={handleCloseCert}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

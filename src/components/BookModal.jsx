@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { useLenis } from 'lenis/react';
 import { X, ExternalLink, Mail, MapPin, Download, BookOpen } from 'lucide-react';
 import { Github, Linkedin } from './BrandIcons';
 import {
@@ -6,6 +8,13 @@ import {
   achievements, publications, skills, contact, profile,
 } from '../data/portfolio';
 import CertificationsSection from './CertificationsSection';
+import { EDITORIAL_EASE } from '../utils/motion';
+
+const chapterItem = (delay = 0) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.4, delay, ease: EDITORIAL_EASE },
+});
 
 function AboutContent() {
   return (
@@ -41,8 +50,12 @@ function ProjectsContent() {
   return (
     <div className="modal-content">
       <p className="modal-lead">I build focused, meaningful software — from AI knowledge systems to full-stack writing tools.</p>
-      {projects.map((proj) => (
-        <article key={proj.id} className="project-entry">
+      {projects.map((proj, index) => (
+        <motion.article
+          key={proj.id}
+          className="project-entry"
+          {...chapterItem(0.06 + index * 0.08)}
+        >
           <div className="project-entry__header">
             <div>
               <span className="text-label">{proj.year}</span>
@@ -82,7 +95,7 @@ function ProjectsContent() {
           <div className="tech-tags">
             {proj.technologies.map((t) => <span key={t} className="tag">{t}</span>)}
           </div>
-        </article>
+        </motion.article>
       ))}
     </div>
   );
@@ -168,20 +181,103 @@ function PublicationsContent() {
   return (
     <div className="modal-content">
       <p className="modal-lead">Writing helps me think through ideas and share what I have learned with others.</p>
-      {publications.map((pub, i) => (
-        <article key={i} className="pub-entry">
-          <span className="text-label">{pub.year} · {pub.publisher}</span>
-          <h3 className="pub-entry__title">
-            <a href={pub.url} target="_blank" rel="noopener noreferrer" className="pub-entry__link">
-              {pub.title} <ExternalLink size={14} className="pub-entry__icon" />
-            </a>
-          </h3>
-          <p className="modal-para">{pub.description}</p>
-          <a href={pub.url} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
-            <ExternalLink size={14} /> Read on AWS Builder Center
-          </a>
-        </article>
-      ))}
+      <div className="pub-list">
+        {publications.map((pub, i) => {
+          const issueNum = String(i + 1).padStart(2, '0');
+          const displayDate = pub.publishedDate || pub.year;
+          const coverTone = pub.coverTone || '#7D6B8A';
+
+          return (
+            <motion.article
+              key={pub.id || pub.url}
+              className="pub-card"
+              {...chapterItem(0.05 + i * 0.08)}
+            >
+              <a
+                href={pub.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pub-cover"
+                style={{ '--pub-tone': coverTone }}
+                aria-label={`Read ${pub.title} on ${pub.publisher}`}
+              >
+                <div className="pub-cover__band" />
+                <div className="pub-cover__inner">
+                  <div className="pub-cover__top">
+                    <span className="pub-cover__label">
+                      {pub.coverLabel || pub.publisher}
+                    </span>
+                    <span className="pub-cover__issue">No. {issueNum}</span>
+                  </div>
+                  <p className="pub-cover__title font-serif">{pub.title}</p>
+                  <div className="pub-cover__bottom">
+                    <span>{pub.publisher}</span>
+                    <span>{displayDate}</span>
+                  </div>
+                </div>
+              </a>
+
+              <div className="pub-card__body">
+                <div className="pub-card__meta">
+                  <span className="text-label">
+                    {pub.publisher} · {displayDate}
+                  </span>
+                  {pub.lastModified && (
+                    <span className="pub-card__updated">
+                      Updated {pub.lastModified}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="pub-entry__title">
+                  <a
+                    href={pub.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pub-entry__link"
+                  >
+                    {pub.title} <ExternalLink size={14} className="pub-entry__icon" />
+                  </a>
+                </h3>
+
+                <p className="modal-para">{pub.description}</p>
+
+                {Array.isArray(pub.topics) && pub.topics.length > 0 && (
+                  <div className="tech-tags">
+                    {pub.topics.map((topic) => (
+                      <span key={topic} className="tag">{topic}</span>
+                    ))}
+                  </div>
+                )}
+
+                {Array.isArray(pub.highlights) && pub.highlights.length > 0 && (
+                  <details className="pub-highlights">
+                    <summary className="pub-highlights__summary text-label">
+                      Topics Covered ({pub.highlights.length})
+                    </summary>
+                    <ul className="modal-list pub-highlights__list">
+                      {pub.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+
+                <div className="pub-card__footer">
+                  <a
+                    href={pub.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline pub-card__cta"
+                  >
+                    <ExternalLink size={14} /> Read Article
+                  </a>
+                </div>
+              </div>
+            </motion.article>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -252,53 +348,63 @@ function getSectionContent(id, onNestedModalChange) {
 
 export default function BookModal({ book, onClose }) {
   const closeRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
   const nestedModalOpenRef = useRef(false);
-  const [visible, setVisible] = useState(false);
+  const lenis = useLenis();
+
+  onCloseRef.current = onClose;
 
   const handleNestedModalChange = useCallback((isOpen) => {
     nestedModalOpenRef.current = isOpen;
   }, []);
 
   useEffect(() => {
+    previousFocusRef.current = document.activeElement;
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => setVisible(true));
-    setTimeout(() => closeRef.current?.focus(), 150);
+    lenis?.stop();
+
+    const focusTimer = setTimeout(() => closeRef.current?.focus(), 140);
 
     const onKey = (e) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !nestedModalOpenRef.current) {
-        handleClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      clearTimeout(focusTimer);
       document.body.style.overflow = '';
+      lenis?.start();
       window.removeEventListener('keydown', onKey);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
     };
-  }, []);
-
-  const handleClose = () => {
-    setVisible(false);
-    setTimeout(onClose, 300);
-  };
+  }, [lenis]);
 
   const isWide = book.section === 'certifications';
 
   return (
-    <div className="modal-root">
-      <div
-        className={'modal-backdrop' + (visible ? ' modal-backdrop--visible' : '')}
-        onClick={handleClose}
+    <div className="modal-root" data-lenis-prevent>
+      <motion.div
+        className="modal-backdrop modal-backdrop--motion"
+        onClick={onClose}
         aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
       />
-      <div
-        className={
-          'modal-panel' +
-          (isWide ? ' modal-panel--wide' : '') +
-          (visible ? ' modal-panel--visible' : '')
-        }
+      <motion.div
+        className={'modal-panel modal-panel--motion' + (isWide ? ' modal-panel--wide' : '')}
         role="dialog"
         aria-modal="true"
         aria-label={book.title + ' section'}
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
       >
         <div className="modal-panel__header">
           <div className="modal-panel__header-inner">
@@ -309,16 +415,22 @@ export default function BookModal({ book, onClose }) {
                 <p className="modal-panel__subtitle">{book.subtitle}</p>
               )}
             </div>
-            <button ref={closeRef} className="modal-close" onClick={handleClose} aria-label="Close">
+            <button ref={closeRef} className="modal-close" onClick={onClose} aria-label="Close">
               <X size={18} />
             </button>
           </div>
           <div className="modal-panel__accent" style={{ background: book.color }} />
         </div>
-        <div className="modal-panel__body">
+        <motion.div
+          className="modal-panel__body"
+          data-lenis-prevent
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.08, ease: EDITORIAL_EASE }}
+        >
           {getSectionContent(book.section, handleNestedModalChange)}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

@@ -229,12 +229,53 @@ export const achievements = [
 
 export const publications = [
   {
+    id: "from-participant-to-leader",
     title: "From Participant to Leader: The Dream I Carried Into College",
+    author: "Diya Prajapati",
     year: "2026",
+    publishedDate: null,
+    lastModified: null,
     publisher: "AWS Builder Center",
+    coverLabel: "Community & Leadership",
+    coverTone: "#7D6B8A",
     description:
       "A personal reflection on the journey from being a curious participant in technology communities to becoming a student leader — and what that transition teaches about ambition, responsibility and growth.",
+    topics: ["Leadership", "Tech Communities", "Personal Growth"],
+    highlights: [],
     url: "https://builder.aws.com/content/3KmCMNqKra9TOT260W8RVeBjLEJ/from-participant-to-leader-the-dream-i-carried-into-college",
+  },
+  {
+    id: "multi-agent-orchestration-strands-agentcore",
+    title:
+      "Beyond Chatbots: Understanding Multi-Agent Orchestration with Strands and Amazon Bedrock AgentCore",
+    author: "Diya Prajapati",
+    year: "2026",
+    publishedDate: "November 20, 2026",
+    lastModified: "November 24, 2026",
+    publisher: "AWS Builder Center",
+    coverLabel: "Architecture & AI",
+    coverTone: "#5B7A8A",
+    description:
+      "Explore how multi-agent AI systems coordinate tasks, delegate responsibilities, interact with tools, and manage context. Understand the architecture, orchestration patterns, security challenges, and engineering trade-offs behind building agentic applications with Strands and Amazon Bedrock AgentCore.",
+    topics: [
+      "Agentic AI",
+      "Multi-Agent Orchestration",
+      "Strands Agents SDK",
+      "Amazon Bedrock AgentCore",
+      "Security & Reliability",
+    ],
+    highlights: [
+      "Traditional LLM applications versus agentic AI",
+      "Multi-agent orchestration",
+      "Supervisor and specialist agent patterns",
+      "Sequential and parallel orchestration",
+      "Strands Agents SDK",
+      "Amazon Bedrock AgentCore",
+      "AgentCore Runtime, Gateway, Memory and Identity",
+      "Agent security and reliability",
+      "Evaluation and architectural trade-offs",
+    ],
+    url: "https://builder.aws.com/content/3MCGbdMHTw0nER5XX69LTmGjql4/beyond-chatbots-understanding-multi-agent-orchestration-with-strands-and-amazon-bedrock-agentcore",
   },
 ];
 
