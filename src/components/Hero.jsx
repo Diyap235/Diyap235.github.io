@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { MapPin, Github, Linkedin, Mail, Download, ChevronDown } from 'lucide-react';
+import { MapPin, Mail, Download, ChevronDown } from 'lucide-react';
+import { Github, Linkedin } from './BrandIcons';
 import { profile } from '../data/portfolio';
 
 export default function Hero() {

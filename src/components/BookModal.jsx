@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { X, ExternalLink, Github, Mail, Linkedin, MapPin, Download, BookOpen } from 'lucide-react';
+import { X, ExternalLink, Mail, MapPin, Download, BookOpen } from 'lucide-react';
+import { Github, Linkedin } from './BrandIcons';
 import {
   about, projects, experience, leadership,
   achievements, publications, skills, contact, profile,
