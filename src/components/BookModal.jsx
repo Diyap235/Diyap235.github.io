@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { X, ExternalLink, Github, Mail, Linkedin, MapPin, Download, BookOpen } from 'lucide-react';
 import {
   about, projects, experience, leadership,
   achievements, publications, skills, contact, profile,
 } from '../data/portfolio';
+import CertificationsSection from './CertificationsSection';
 
 function AboutContent() {
   return (
@@ -235,28 +236,38 @@ function ContactContent() {
   );
 }
 
-function getSectionContent(id) {
-  if (id === 'about')        return <AboutContent />;
-  if (id === 'projects')     return <ProjectsContent />;
-  if (id === 'experience')   return <ExperienceContent />;
-  if (id === 'leadership')   return <LeadershipContent />;
-  if (id === 'achievements') return <AchievementsContent />;
-  if (id === 'publications') return <PublicationsContent />;
-  if (id === 'skills')       return <SkillsContent />;
-  if (id === 'contact')      return <ContactContent />;
+function getSectionContent(id, onNestedModalChange) {
+  if (id === 'about')          return <AboutContent />;
+  if (id === 'projects')       return <ProjectsContent />;
+  if (id === 'experience')     return <ExperienceContent />;
+  if (id === 'leadership')     return <LeadershipContent />;
+  if (id === 'achievements')   return <AchievementsContent />;
+  if (id === 'publications')   return <PublicationsContent />;
+  if (id === 'skills')         return <SkillsContent />;
+  if (id === 'contact')        return <ContactContent />;
+  if (id === 'certifications') return <CertificationsSection onNestedModalChange={onNestedModalChange} />;
   return <p className="modal-para">Coming soon.</p>;
 }
 
 export default function BookModal({ book, onClose }) {
   const closeRef = useRef(null);
+  const nestedModalOpenRef = useRef(false);
   const [visible, setVisible] = useState(false);
+
+  const handleNestedModalChange = useCallback((isOpen) => {
+    nestedModalOpenRef.current = isOpen;
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => setVisible(true));
     setTimeout(() => closeRef.current?.focus(), 150);
 
-    const onKey = (e) => { if (e.key === 'Escape') handleClose(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !nestedModalOpenRef.current) {
+        handleClose();
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
@@ -269,6 +280,8 @@ export default function BookModal({ book, onClose }) {
     setTimeout(onClose, 300);
   };
 
+  const isWide = book.section === 'certifications';
+
   return (
     <div className="modal-root">
       <div
@@ -277,7 +290,11 @@ export default function BookModal({ book, onClose }) {
         aria-hidden="true"
       />
       <div
-        className={'modal-panel' + (visible ? ' modal-panel--visible' : '')}
+        className={
+          'modal-panel' +
+          (isWide ? ' modal-panel--wide' : '') +
+          (visible ? ' modal-panel--visible' : '')
+        }
         role="dialog"
         aria-modal="true"
         aria-label={book.title + ' section'}
@@ -287,6 +304,9 @@ export default function BookModal({ book, onClose }) {
             <div>
               <span className="text-label modal-panel__num">{book.number}</span>
               <h2 className="modal-panel__title font-serif">{book.title}</h2>
+              {book.subtitle && (
+                <p className="modal-panel__subtitle">{book.subtitle}</p>
+              )}
             </div>
             <button ref={closeRef} className="modal-close" onClick={handleClose} aria-label="Close">
               <X size={18} />
@@ -295,7 +315,7 @@ export default function BookModal({ book, onClose }) {
           <div className="modal-panel__accent" style={{ background: book.color }} />
         </div>
         <div className="modal-panel__body">
-          {getSectionContent(book.section)}
+          {getSectionContent(book.section, handleNestedModalChange)}
         </div>
       </div>
     </div>

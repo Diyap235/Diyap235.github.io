@@ -2,7 +2,7 @@ import React from 'react';
 import { Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { contact } from '../data/portfolio';
 
-const bookColors = ['#89947A','#B8755B','#806044','#6B7F72','#9C7E5E','#7D6B8A','#5B7A8A','#C4A882'];
+const bookColors = ['#89947A','#B8755B','#806044','#6B7F72','#9C7E5E','#7D6B8A','#5B7A8A','#C4A882','#8E5D4E'];
 
 export default function Footer() {
   const year = new Date().getFullYear();

@@ -5,7 +5,7 @@ import BookModal from './BookModal';
 const bookIcons = {
   about: '◈', projects: '◉', experience: '◎',
   leadership: '◆', achievements: '★', publications: '◐',
-  skills: '◧', contact: '◇',
+  skills: '◧', contact: '◇', certifications: '✦',
 };
 
 function Book({ book, index, onOpen }) {
@@ -23,6 +23,7 @@ function Book({ book, index, onOpen }) {
         role="button"
         tabIndex={0}
         aria-label={'Open ' + book.title + ' section'}
+        title={book.subtitle || book.title}
         onClick={() => onOpen(book)}
         onKeyDown={handleKeyDown}
         style={{ '--book-bg': book.color }}
